@@ -24,6 +24,7 @@ from src.ingestion.parsers import (
     parse_survey,
     parse_talent_review,
 )
+from src.outputs.csv_writer import export_all_as_zip, export_skill_gaps, export_skills_by_role, export_lateral_moves, export_org_health, export_role_summaries
 from src.outputs.excel_writer import write_skills_report
 from src.outputs.json_exporter import export_copilot_json
 from src.processing.analyzer import SkillAnalyzer
@@ -744,52 +745,91 @@ def page_results() -> None:
     with tabs[4]:
         st.subheader("Download Results")
 
-        col1, col2 = st.columns(2)
+        date_str = meta.get("analysis_date", "")[:10]
 
+        # ── Primary: CSV bundle for Copilot ───────────────────────────────────
+        st.write("### 📦 Full CSV Bundle (for MS Copilot agent)")
+        st.caption("All 5 CSVs zipped. Upload to SharePoint, connect as Copilot knowledge source.")
+        try:
+            zip_bytes = export_all_as_zip(result)
+            st.download_button(
+                "📥 Download All CSVs (ZIP)",
+                data=zip_bytes,
+                file_name=f"skills_intelligence_{date_str}.zip",
+                mime="application/zip",
+                type="primary",
+                use_container_width=True,
+            )
+        except Exception as e:
+            st.error(f"Error generating ZIP: {e}")
+
+        st.divider()
+        st.write("### 📄 Individual CSVs")
+        c1, c2, c3 = st.columns(3)
+        csv_exports = [
+            ("Skills by Role", export_skills_by_role, f"skills_by_role_{date_str}.csv", c1),
+            ("Skill Gap Analysis", export_skill_gaps, f"skill_gap_analysis_{date_str}.csv", c2),
+            ("Lateral Moves", export_lateral_moves, f"lateral_moves_{date_str}.csv", c3),
+            ("Org Health", export_org_health, f"org_health_{date_str}.csv", c1),
+            ("Role Summaries", export_role_summaries, f"role_summaries_{date_str}.csv", c2),
+        ]
+        for label, fn, fname, col in csv_exports:
+            with col:
+                try:
+                    col.download_button(
+                        f"📥 {label}",
+                        data=fn(result),
+                        file_name=fname,
+                        mime="text/csv",
+                        use_container_width=True,
+                    )
+                except Exception as e:
+                    col.error(f"{label}: {e}")
+
+        st.divider()
+        st.write("### 📊 Excel Report + Copilot JSON")
+        col1, col2 = st.columns(2)
         with col1:
-            st.write("**📊 Excel Skills Report**")
-            st.caption("Full analysis across 5 formatted sheets: Skills by Role, Gap Analysis, Lateral Moves, Org Health, Data Summary.")
             try:
                 excel_bytes = write_skills_report(result)
                 st.download_button(
-                    "📥 Download Excel Report",
+                    "📥 Excel Report (formatted)",
                     data=excel_bytes,
-                    file_name=f"skills_intelligence_{meta.get('analysis_date','')[:10]}.xlsx",
+                    file_name=f"skills_intelligence_{date_str}.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    type="primary",
                     use_container_width=True,
                 )
             except Exception as e:
                 st.error(f"Error generating Excel: {e}")
-
         with col2:
-            st.write("**🤖 MS Copilot Knowledge Base (JSON)**")
-            st.caption("Structured JSON optimized for SharePoint + MS Copilot Studio agent ingestion. Upload to your SharePoint document library, then connect to your Copilot agent as a knowledge source.")
             try:
                 json_str = export_copilot_json(result)
                 st.download_button(
-                    "📥 Download Copilot JSON",
+                    "📥 Copilot Knowledge Base (JSON)",
                     data=json_str,
-                    file_name=f"skills_knowledge_base_{meta.get('analysis_date','')[:10]}.json",
+                    file_name=f"skills_knowledge_base_{date_str}.json",
                     mime="application/json",
-                    type="primary",
                     use_container_width=True,
                 )
             except Exception as e:
                 st.error(f"Error generating JSON: {e}")
 
         st.divider()
-        st.subheader("📋 How to use the Copilot Knowledge Base")
+        st.subheader("📋 How to back your Copilot agent with these CSVs")
         st.write("""
-1. Upload `skills_knowledge_base_[date].json` to your SharePoint document library
-2. In **Microsoft Copilot Studio**, create a new Copilot agent
-3. Add a knowledge source pointing to your SharePoint library
-4. Configure the agent with a system prompt like:
-   > *"You are an HRBP assistant with deep knowledge of role skill requirements. When asked about a person's fit for a role, lateral move potential, or development needs, reference the skills knowledge base. Be specific about which skills transfer and which need development."*
-5. HRBPs can then ask:
-   - *"What skills does someone need to succeed as a General Manager?"*
-   - *"What would [person in Role X] need to develop to move into [Role Y]?"*
+1. Download the **CSV ZIP** above
+2. Upload all 5 CSVs to a **SharePoint document library** (e.g. `Skills Intelligence`)
+3. In **Microsoft Copilot Studio**, create or edit your HRBP agent
+4. Add a **knowledge source** → SharePoint → select your library
+5. Add a system prompt such as:
+   > *"You are an HRBP assistant with deep knowledge of role skill requirements. Use the skills knowledge base to answer questions about what skills a role requires, how to develop for a next role, lateral move potential, and organizational skill gaps. Always cite the specific skills and gap scores from the data."*
+6. HRBPs can then ask:
+   - *"What does a Buyer need to develop to become a Category Manager?"*
    - *"What are our biggest skill gaps across the organization?"*
+   - *"What skills would [Store Manager] need to move into a District Manager role?"*
+   - *"Which roles have the most lateral move options?"*
+
+**Refresh cycle:** Re-run this analysis annually (or after each talent review cycle) and re-upload the CSVs to refresh the Copilot agent's knowledge.
 """)
 
 
