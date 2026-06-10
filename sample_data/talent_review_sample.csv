@@ -1,0 +1,21 @@
+employee_id,name,role,department,performance_rating,potential_rating,flight_risk,impact_of_loss,criticality_of_role
+E001,Jordan Reyes,Store Manager,Retail Operations,5,5,Low,High,Critical
+E002,Sam Chen,Store Manager,Retail Operations,4,4,Medium,High,Critical
+E003,Taylor Brooks,Store Manager,Retail Operations,4,5,Low,High,Critical
+E004,Morgan Liu,Store Manager,Retail Operations,3,3,Low,Medium,High
+E005,Casey Park,Store Manager,Retail Operations,2,3,High,Medium,High
+E006,Alex Rivera,Business Sales Manager,Commercial Sales,5,5,Low,High,Critical
+E007,Jamie Torres,Business Sales Manager,Commercial Sales,5,4,Low,High,Critical
+E008,Drew Martinez,Business Sales Manager,Commercial Sales,4,4,Medium,High,High
+E009,Robin Kim,Business Sales Manager,Commercial Sales,3,3,Low,Medium,High
+E010,Quinn Zhao,Business Sales Manager,Commercial Sales,2,2,High,Low,Medium
+E011,Blake Anderson,General Manager,Retail Operations,5,5,Low,High,Critical
+E012,Skyler Patel,General Manager,Retail Operations,5,4,Low,High,Critical
+E013,Avery Washington,General Manager,Retail Operations,4,5,Medium,High,Critical
+E014,Reese Johnson,General Manager,Retail Operations,3,4,Low,Medium,High
+E015,Devon Williams,General Manager,Retail Operations,3,3,High,Medium,High
+E016,Cameron Scott,Senior Director Retail Operations,Leadership,5,5,Low,High,Critical
+E017,Sage Thompson,Senior Director Retail Operations,Leadership,5,5,Low,High,Critical
+E018,Harper Lewis,Senior Director Retail Operations,Leadership,4,4,Medium,High,Critical
+E019,Rowan Garcia,Senior Director Retail Operations,Leadership,3,4,Low,Medium,High
+E020,Finley Brown,Senior Director Retail Operations,Leadership,2,3,High,Medium,High
